@@ -1,0 +1,66 @@
+/* Trapunta: a cutting mat, a yellow tape and cotton. One look on purpose, day or night. */
+:root { --deep: #143733; --mat: #1d4a45; --chalk: #eef5ee; --dim: #a9c5bb; --tape: #f2c53d; --ink: #2a2412; --line: rgba(214,240,226,.24); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+  background: var(--deep); color: var(--chalk);
+  font: 400 15px/1.4 ui-rounded, "SF Pro Rounded", "Avenir Next", system-ui, sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+p { margin: 0; }
+header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+.who { flex: 1; min-width: 0; }
+h1 { margin: 0 0 4px; line-height: 0; color: var(--tape); }
+h1 svg { width: 128px; height: auto; }
+#count, #goal, .dim { color: var(--dim); font-size: 13px; }
+.measure { text-align: right; font-variant-numeric: tabular-nums; }
+.measure div { display: flex; align-items: baseline; justify-content: flex-end; gap: 7px; line-height: 1.1; }
+#sum { font-size: 28px; font-weight: 700; order: 3; }
+#size { color: var(--dim); }
+#grow { order: 2; font-style: normal; font-weight: 700; color: var(--ink); background: var(--tape); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+
+button { font: inherit; color: inherit; background: none; border: 1.5px solid var(--line); border-radius: 10px; min-height: 48px; padding: 0 10px; white-space: nowrap; cursor: pointer; }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--tape); outline-offset: 2px; }
+button.main { background: var(--tape); border-color: var(--tape); color: var(--ink); font-weight: 700; }
+button.round { width: 44px; min-height: 44px; padding: 0; border-radius: 50%; font-weight: 700; }
+button.link { border: 0; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+a { color: inherit; text-underline-offset: 3px; }
+
+main { flex: 1; min-height: 0; position: relative; }
+#cloth { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+#say { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); background: var(--ink); padding: 7px 13px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s; white-space: nowrap; }
+#say.on { opacity: 1; }
+
+section { padding: 8px 14px 6px; width: 100%; max-width: 620px; margin: 0 auto; }
+#hint { min-height: 21px; font-size: 14px; }
+.deal { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; }
+#inHand { width: 104px; height: 104px; margin: -6px 0 -6px -12px; flex: none; cursor: pointer; }
+.next { min-width: 0; flex: 1; }
+.next span { font-size: 13px; color: var(--dim); }
+.scroll { overflow-x: auto; margin-top: 4px; scrollbar-width: none; touch-action: pan-x; }
+.scroll::-webkit-scrollbar { display: none; }
+#row { height: 48px; display: block; }
+.acts { display: flex; gap: 8px; }
+.acts button { flex: 1; }
+.acts .main { flex: 1.7; }
+
+.result { display: flex; align-items: center; gap: 16px; margin: 6px 0 12px; }
+#endScore { font-size: 62px; line-height: 1; font-weight: 700; color: var(--tape); font-variant-numeric: tabular-nums; }
+#endSay { font-size: 17px; font-weight: 600; }
+#maker { width: 100%; }
+footer { text-align: center; font-size: 12px; color: var(--dim); padding: 2px 0 6px; }
+
+dialog { max-width: 440px; width: calc(100% - 32px); max-height: calc(100dvh - 32px); overflow: auto; border: 0; border-radius: 16px; padding: 22px; background: #f3ead8; color: var(--ink); }
+dialog::backdrop { background: rgba(8,24,22,.7); }
+dialog h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.2; }
+dialog p { margin-bottom: 10px; }
+dialog .dim { color: #6b5f45; }
+dialog button { border-color: rgba(42,36,18,.3); }
+dialog .links { display: flex; flex-direction: column; align-items: center; margin-top: 8px; }
+dialog .links a { padding: 11px; }
+@media (min-width: 700px) { header { padding: 14px 22px; } h1 svg { width: 170px; } }

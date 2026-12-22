@@ -31,6 +31,7 @@ interesting part.
 | 13. World | mode + 4 tile families | What does the countryside still not have? |
 | 14. Starà | two modes (5×5, 7×7) + their own interface | Is Carcassonne a daily puzzle once the table has an edge? |
 | 15. Giardino | mode, on Starà's interface | Can the tiles be living things, and time the thing you place against? |
+| 17. Trapunta | a page of its own | Is fitting a fixed order into the smallest length and width enough for every day? |
 
 Play them and the questions answer themselves. What's at the bottom is what the
 engine still can't do.
@@ -3438,3 +3439,42 @@ A few things the harness noticed that are worth watching for at the table:
 structure solves the "when does it end and why do I replay it" problem that
 every other mode here has — and Strata, because height-as-elevation is the only
 idea in this document that isn't already a board game.
+
+---
+
+## 17. Trapunta: the daily quilt
+
+> **Built** 2026-12-22 as a page of its own: `trapunta.html`, `trapunta.css`,
+> `src/trapunta/` (`core.js` rules, `draw.js` pictures, `main.js` screen),
+> checked by `tools/trapunta.mjs`. It does not use the workshop's engine: its
+> tiles have no roads, cities or fields for the engine to read.
+
+**Question:** with everything else taken away, is fitting a fixed order of
+tiles into the smallest length and width enough for every day?
+
+**From Scala** (2026-11-12, unmerged): its *Fill the square* switch was this
+game on the Carcassonne base set. Scala measured that its ladder of sizes
+fights the square, so the ladder is gone and the square is the whole game.
+
+**The rules.** Four threads (plain, ribbon, cord, ladder); touching edges carry
+the same one. The order is fixed and all of it is shown. The result is length +
+width, +1 for a patch that fitted nowhere. Undo is free.
+
+**Calls of Claude's:**
+
+- **Length + width, not area.** A single row has no gaps, so area would call it
+  perfect.
+- **The day is made backwards**: a full rectangle is woven, then taken apart in
+  an order that can be laid back. So perfect is known to exist, and
+  `tools/trapunta.mjs` checks that nothing can beat it.
+- **The whole order is shown**, so a bad day is a planning mistake and not luck.
+- **The week grows**: 4x4 and three threads on Monday to 6x6 and four at the
+  weekend.
+- **Threads differ in shape as well as colour**, for colour-blind players.
+
+**Measured** (200 cloths a weekday; par looks at the patch in hand only): par
+is 1 over perfect in the middle and at most 2 at the 90th percentile. Par finds
+a perfect cloth on 25 of 200 Mondays and almost never from Wednesday on.
+
+**What to watch:** the score is coarse. Most days will end on perfect, +1 or
++2. If that feels flat, count the gaps in the box as a tiebreak.

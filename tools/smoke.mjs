@@ -1753,6 +1753,54 @@ for (const mode of ['stara5', 'giardino']) {
   await page.setViewportSize({ width: 1280, height: 820 });
 }
 
+// Trapunta, the daily quilt, is a page of its own. Played on a phone by its
+// buttons: a square tapped, turned, sewn and unpicked; a reload that keeps the
+// cloth; the maker's cloth to a perfect end; and a fresh start.
+{
+  errors.length = 0;
+  const problems = [];
+  const phone = await browser.newPage({ viewport: { width: 390, height: 760 }, hasTouch: true });
+  phone.on('pageerror', (e) => errors.push(e.message));
+  phone.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await phone.goto(`http://localhost:${PORT}/trapunta.html`);
+  await phone.click('#close');
+  const tap = async (i) => {
+    await phone.waitForTimeout(700);
+    const at = await phone.evaluate((k) => {
+      const T = window.TRAPUNTA, a = T.puzzle.answer[k], v = T.view;
+      const r = document.getElementById('cloth').getBoundingClientRect();
+      return { x: r.left + v.ox + (a.x + 0.5) * v.s, y: r.top + v.oy + (a.y + 0.5) * v.s, rot: a.rot };
+    }, i);
+    await phone.touchscreen.tap(at.x, at.y);
+    for (let t = 0; t < 4 && (await phone.evaluate(() => window.TRAPUNTA.staged?.rot)) !== at.rot; t++) await phone.click('#turn');
+    await phone.click('#sew');
+  };
+  await tap(1);
+  if (await phone.evaluate(() => window.TRAPUNTA.quilt.index) !== 2) problems.push('a patch was not sewn');
+  await phone.click('#undo');
+  if (await phone.evaluate(() => window.TRAPUNTA.quilt.index) !== 1) problems.push('undo did not unpick it');
+  await tap(1); await tap(2);
+  await phone.reload();
+  if (await phone.evaluate(() => window.TRAPUNTA.quilt.index) !== 3) problems.push('a reload lost the cloth');
+  const n = await phone.evaluate(() => window.TRAPUNTA.puzzle.patches.length);
+  for (let i = 3; i < n; i++) await tap(i);
+  const end = await phone.evaluate(() => ({
+    shown: !document.getElementById('done').hidden, score: Number(document.getElementById('endScore').textContent),
+    perfect: window.TRAPUNTA.puzzle.perfect, say: document.getElementById('endSay').textContent,
+    wide: document.documentElement.scrollWidth > innerWidth, stamp: document.getElementById('stamp').textContent,
+  }));
+  if (!end.shown || end.score !== end.perfect || !end.say.startsWith('Perfect')) problems.push(`the end gave ${JSON.stringify(end)}`);
+  if (end.wide) problems.push('the page is wider than the phone');
+  if (!/^v\d/.test(end.stamp)) problems.push('no version on the page');
+  if (shots) await phone.screenshot({ path: join(ROOT, 'tools/shots/trapunta.png') });
+  await phone.click('#again');
+  if (await phone.evaluate(() => window.TRAPUNTA.quilt.index) !== 1) problems.push('Start over did not');
+  if (errors.length) problems.push(errors[0].split('\n')[0]);
+  if (problems.length) { failures++; console.log(`  ✗ trapunta on a phone: ${problems.join(' · ')}`); }
+  else console.log(`  ✓ trapunta on a phone  ${n} patches tapped, turned and sewn to a perfect ${end.score}; undo, reload, start over`);
+  await phone.close();
+}
+
 await browser.close();
 server.close();
 console.log(failures ? `\n${failures} failure(s)` : '\nbrowser: all good');
