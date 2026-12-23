@@ -90,13 +90,6 @@ the aqueduct carries water only as high as the spring. Drawn only as the
 model, since the inked table cannot show the land. `index.html?mode=contado`
 opens it; `docs/STARA-FORMS.md` is how it and the daily relate.
 
-**[Trapunta](https://starrysidekick.github.io/Tilemakers-Workshop/trapunta.html)**:
-the daily quilt, on a page of its own (`trapunta.html`, `src/trapunta/`). The
-same patches in the same order for everyone; threads must match where patches
-touch; the score is the cloth's length plus width, low is best. A perfect cloth
-exists every day. Its tiles and pictures are its own, drawn in code.
-`node tools/trapunta.mjs --measure` gives par against perfect by weekday.
-
 **Giardino** — the daily walled garden, 7×7, on Starà's screen. Every tile is
 a plant and every tile laid is a week. A fountain in the middle sends a rill
 out of each side; rills must meet rills, and every rill joined to the

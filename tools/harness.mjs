@@ -23,7 +23,6 @@ import { liftableCells, BASE_LAYER, allFields, citiesFed } from '../src/mechanic
 import { gust, storm } from '../src/wind.js';
 import { GROUPS } from '../src/tiles.js';
 import { checkRulebook } from './soffiando-rulebook.mjs';
-import { checkTrapunta } from './trapunta.mjs';
 import { SOFFIANDO_WEIGHTS } from '../src/modes/soffiando.js';
 import {
   staraDay, appraise, appraiseCity, cityOf, springFor, RULES, WAYS as STARA_WAYS, makeLevel, turnPiece,
@@ -3346,12 +3345,6 @@ async function main() {
   checkPieces();
   checkWind();
   checkSoffiando();
-
-  // Trapunta, the daily quilt: its own page and its own rules (src/trapunta).
-  console.log('trapunta');
-  const torn = checkTrapunta();
-  for (const f of torn) fail('trapunta', f);
-  if (!torn.length) console.log('  ✓ 120 days, each one can be made perfect in its own order');
 
   // Soffiando's rulebook, every rule played on the engine
   // (tools/soffiando-rulebook.mjs, which also runs on its own).

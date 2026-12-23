@@ -288,15 +288,6 @@ friends and foes paid at picking, perennials, the frost. What was decided,
 what it measures and what is open (sun and shade, succession, bees) is
 section 15 of `MODES.md`.
 
-**Trapunta, the daily quilt: asked for 2026-12-22.** "daily games where you
-have a set of tiles in a specific order and you have to make as compact of a
-length and width as possible", as the older iPhone app had. It goes on from
-Scala (branch `claude/bold-cori-y5bzqn`, 2026-11-12, never merged). He also
-asked for Carcassonne's images; it has original art and an original tile set
-instead, because the English publisher's fan policy
-(https://www.zmangames.com/ip-policy/, read that day) allows free fan work but
-not "in software applications of any kind". Section 17 of `MODES.md`.
-
 **Fields: settled 2026-09-06, and Timothy was right.** They are fully built.
 `src/tiles.js` cuts the perimeter into eight half-edges with `halfPartner` as the
 joining rule; fields are ordinary components; `allFields`, `citiesFed` and
