@@ -236,6 +236,19 @@ export class Renderer {
     this.cam.y -= by - ay;
   }
 
+  /** Bring a box of squares into sight whole, easing there, or at once with `jump`. */
+  fitTo({ x, y, w, h }, { jump = false, most = 96 } = {}) {
+    if (!this.w || !this.h) return;
+    const z = Math.max(20, Math.min(most, this.w / w, this.h / h));
+    const to = { x1: x + w / 2, y1: y + h / 2, z1: z };
+    if (jump) {
+      this.glide = null;
+      this.cam.x = to.x1; this.cam.y = to.y1; this.cam.zoom = z;
+      return;
+    }
+    this.glide = { x0: this.cam.x, y0: this.cam.y, z0: this.cam.zoom, ...to, t0: performance.now(), dur: 420 };
+  }
+
   centerOn(x, y) {
     this.cam.x = x + 0.5;
     this.cam.y = y + 0.5;
@@ -396,6 +409,10 @@ export class Renderer {
     // the aqueduct over everything (the seventh pass: "a second layer
     // above all the other stuff"), with the spring it rises from.
     if (table && (game.board.walled || game.spec?.city)) this.drawCastle(game);
+    // Cinta's box round the town, measured, and its wall once the day is over.
+    if (game.spec?.ringed) this.drawCastle(game);
+    const box = game.m.frame?.(this.pending);
+    if (box) this.drawFrame(box);
     if (game.spec?.city && game.m.water) this.drawAqueducts(game);
     // Soffiando's Calcolo: a stone on a square of open sky, no tile's.
     if (game.m.calcolo && this.onScreen(game.m.calcolo.x, game.m.calcolo.y)) this.drawCalcolo(game.m.calcolo);
@@ -734,7 +751,7 @@ export class Renderer {
       const k = c.getContext('2d', { willReadFrequently: true });
       k.setTransform(dpr, 0, 0, dpr, 0, 0);
       k.clearRect(0, 0, c.width, c.height);
-      paintCityWall(k, { z, ox: -minX * z, oy: -minY * z, wall, built: (x, y) => !!game.board.get(x, y), high });
+      paintCityWall(k, { z, ox: -minX * z, oy: -minY * z, wall, built: (x, y) => game.m.insideWall?.(x, y) ?? !!game.board.get(x, y), high });
       // The nib's wander over the whole wall, then the tooth of the paper.
       roughen(c, { amp: Math.max(0.6, z * dpr * 0.014), grain: (0.42 * z * dpr) / c.width });
       roughen(c, { amp: Math.max(0.3, z * dpr * 0.004), grain: (0.07 * z * dpr) / c.width });
@@ -1692,6 +1709,31 @@ export class Renderer {
     const i = cell.type.marks.findIndex((m) => m.kind === kind);
     if (i < 0) return null;
     return rotPoint(cell.type.markSpots[i], cell.rot);
+  }
+
+  /** A box round part of the board, dashed, with its width written over it and its height beside it. */
+  drawFrame({ x, y, w, h }) {
+    const ctx = this.ctx, z = this.cam.zoom;
+    const [sx, sy] = this.toScreen(x, y);
+    const W = w * z, H = h * z;
+    ctx.save();
+    ctx.strokeStyle = THEME.gold;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.strokeRect(sx - 4, sy - 4, W + 8, H + 8);
+    ctx.setLineDash([]);
+    ctx.font = '700 15px ui-sans-serif, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // Each number sits on the line it measures, on a dark tab so it reads over any tile.
+    for (const [n, px, py] of [[w, sx + W / 2, sy - 4], [h, sx - 4, sy + H / 2]]) {
+      ctx.fillStyle = 'rgba(23,20,29,0.94)';
+      ctx.beginPath(); ctx.roundRect(px - 13, py - 11, 26, 22, 6); ctx.fill();
+      ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = THEME.gold;
+      ctx.fillText(String(n), px, py + 1);
+    }
+    ctx.restore();
   }
 
   /** Pulsing highlights on a list of cells — lifting, recalling, walking on. */

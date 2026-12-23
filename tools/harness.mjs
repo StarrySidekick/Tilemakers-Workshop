@@ -23,6 +23,7 @@ import { liftableCells, BASE_LAYER, allFields, citiesFed } from '../src/mechanic
 import { gust, storm } from '../src/wind.js';
 import { GROUPS } from '../src/tiles.js';
 import { checkRulebook } from './soffiando-rulebook.mjs';
+import { checkCinta } from './cinta.mjs';
 import { SOFFIANDO_WEIGHTS } from '../src/modes/soffiando.js';
 import {
   staraDay, appraise, appraiseCity, cityOf, springFor, RULES, WAYS as STARA_WAYS, makeLevel, turnPiece,
@@ -3345,6 +3346,12 @@ async function main() {
   checkPieces();
   checkWind();
   checkSoffiando();
+
+  // Cinta, the daily town (tools/cinta.mjs, which also runs on its own).
+  console.log('cinta');
+  const breached = checkCinta();
+  for (const f of breached) fail('cinta', f);
+  if (!breached.length) console.log('  ✓ 60 days, each one can be made perfect in its own order');
 
   // Soffiando's rulebook, every rule played on the engine
   // (tools/soffiando-rulebook.mjs, which also runs on its own).
