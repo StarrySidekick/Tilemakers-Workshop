@@ -288,6 +288,17 @@ friends and foes paid at picking, perennials, the frost. What was decided,
 what it measures and what is open (sun and shade, succession, bees) is
 section 15 of `MODES.md`.
 
+**Cinta, the daily town: asked for 2026-12-22.** "daily games where you have a
+set of tiles in a specific order and you have to make as compact of a length and
+width as possible", as the older iPhone app had. The first try was a separate
+game about a quilt (commit 65b02e9, reverted). On 2026-12-23: "just build it in
+that [the workshop] for the most part. And also it still needs to be like cities
+and everything because that's fun and I like that." So it is a mode, on the
+workshop's own engine and tiles, on from Scala (branch
+`claude/bold-cori-y5bzqn`, 2026-11-12, never merged). He also asked for
+Carcassonne's images: it uses the workshop's own drawn tiles, since no
+permission that covers a web game has been found. Section 17 of `MODES.md`.
+
 **Fields: settled 2026-09-06, and Timothy was right.** They are fully built.
 `src/tiles.js` cuts the perimeter into eight half-edges with `halfPartner` as the
 joining rule; fields are ordinary components; `allFields`, `citiesFed` and

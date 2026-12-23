@@ -1388,3 +1388,16 @@ body.garden .staraCaption, body.city .staraCaption { display: grid; font-size: 1
 
 /* Nothing fits: the line takes the card's place under the hand. */
 .staraTray.stuck .staraCaption { display: none; }
+
+/* --- Cinta: the length and width, and the tiles to come, in order --------- */
+
+.cintaSum { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; }
+.cintaSum .pscore { width: auto; font-size: 26px; line-height: 1; color: var(--accent); }
+.cintaNext { margin-top: 8px; font-size: 12px; }
+.cintaRow { display: flex; gap: 5px; overflow-x: auto; margin-top: 5px; padding-bottom: 5px; }
+.cintaRow canvas { width: 46px; height: 46px; flex: none; border-radius: 4px; }
+/* Its buttons two abreast, so the result stays in sight on a phone. */
+body.ringed #actions { display: grid; grid-template-columns: 1fr 1fr; }
+body.ringed #actions button { min-height: 38px; }
+body.ringed #actions button.check { grid-column: 1 / -1; }
+@media (max-width: 760px) { body.ringed #actions kbd { display: none; } }

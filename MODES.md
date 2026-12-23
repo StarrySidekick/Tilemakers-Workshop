@@ -31,6 +31,7 @@ interesting part.
 | 13. World | mode + 4 tile families | What does the countryside still not have? |
 | 14. Starà | two modes (5×5, 7×7) + their own interface | Is Carcassonne a daily puzzle once the table has an edge? |
 | 15. Giardino | mode, on Starà's interface | Can the tiles be living things, and time the thing you place against? |
+| 17. Cinta | mode | Is fitting a fixed order into the smallest length and width enough for every day? |
 
 Play them and the questions answer themselves. What's at the bottom is what the
 engine still can't do.
@@ -3438,3 +3439,48 @@ A few things the harness noticed that are worth watching for at the table:
 structure solves the "when does it end and why do I replay it" problem that
 every other mode here has — and Strata, because height-as-elevation is the only
 idea in this document that isn't already a board game.
+
+---
+
+## 17. Cinta: the daily town
+
+> **Built** 2026-12-23: `src/modes/cinta.js`, checked and measured by
+> `tools/cinta.mjs`. A cinta is the ring of walls round an Italian town.
+
+**Question:** with scoring and followers taken away, is fitting a fixed order
+of tiles into the smallest length and width enough for every day?
+
+**From Scala** (2026-11-12, unmerged): its *Fill the square* switch was this
+game. Scala measured that its ladder of road and city sizes fights the square,
+so the ladder is gone and the square is the whole game.
+
+**The rules.** The same tiles in the same order for everyone, all of it shown.
+Edges match. The result is length + width of the box round everything laid, +1
+for a tile that fitted nowhere. No followers. Undo is free.
+
+**Calls of Claude's:**
+
+- **Length + width, not area.** A single row has no gaps, so area would call it
+  perfect.
+- **The day is made backwards**: a full rectangle of town is drawn, then taken
+  apart in an order that can be laid back. So perfect is known to exist, and
+  `tools/cinta.mjs` checks that nothing can beat it.
+- **The town's own wall never cuts a city.** That makes a city edge a hint: the
+  tile belongs further in. Roads run out through gates.
+- **The deck is whatever the town needed**, from the plain tiles and the
+  workshop's road and city experiments, with cities three times as likely.
+- **Finished cities part two towns of the same size.** The score is coarse, and
+  this gives the cities something to do without changing his rule.
+- **The week grows**: 4x4 on Monday to 6x6 at the weekend.
+
+**On the engine:** a mode may answer `frame(staged)` (a measured box),
+`view()` (what the camera keeps in sight), `city` and `insideWall` (a wall drawn
+by castle.js, for a spec marked `ringed`), and put `<canvas data-tile="D">` in
+its panel to have that tile drawn there.
+
+**Measured** (100 towns a size; par looks at the tile in hand only): par is 1
+over perfect in the middle and 2 at the 90th percentile, and finds a perfect town
+on 3 to 7 in 100. About seven tiles in ten have a city on them.
+
+**What to watch:** most days will end on perfect, +1 or +2. If that is flat even
+with the cities, count the gaps inside the wall.

@@ -90,6 +90,13 @@ the aqueduct carries water only as high as the spring. Drawn only as the
 model, since the inked table cannot show the land. `index.html?mode=contado`
 opens it; `docs/STARA-FORMS.md` is how it and the daily relate.
 
+**[Cinta](https://starrysidekick.github.io/Tilemakers-Workshop/?mode=cinta)**:
+the daily town. The same tiles in the same order for everyone, all of the order
+on show, edges matching as usual. The result is the length plus the width of the
+box round everything you laid, low is best, and at the end a town wall goes up
+round it. A perfect town exists every day. Undo is free, and there is a practice
+town. `node tools/cinta.mjs --measure` gives par against perfect by weekday.
+
 **Giardino** — the daily walled garden, 7×7, on Starà's screen. Every tile is
 a plant and every tile laid is a week. A fountain in the middle sends a rill
 out of each side; rills must meet rills, and every rill joined to the

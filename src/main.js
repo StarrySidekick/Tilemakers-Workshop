@@ -86,6 +86,7 @@ onDesignChange(() => {
   designQueued = requestAnimationFrame(() => {
     designQueued = 0;
     clearSprites();
+    panelTiles.clear();
     usePalette(THEME.paletteName, true);
     paintCss();
     if (game) { drawPreview(); renderClaim(); }
@@ -136,6 +137,8 @@ function bind(g) {
   g.on((kind, data) => {
     sfx.play(kind);
     fx.on(kind, data, g);
+    // A mode may say what should stay in sight as the board grows (Cinta).
+    if (g === game && g.m.view && (kind === 'place' || kind === 'over' || kind === 'view' || kind === 'rotate')) fitView();
     // You clicked your own move, so you know where it went. The computer's you
     // have to be shown, or you spend the turn hunting for what changed.
     if (botTurn() && MOVES.has(kind)) {
@@ -144,6 +147,12 @@ function bind(g) {
     }
   });
   return g;
+}
+
+/** Keep in sight what the mode asks for, if it asks. */
+function fitView(jump = false) {
+  const box = game.m.view?.();
+  if (box) renderer.fitTo(box, { jump });
 }
 
 const MOVES = new Set(['place', 'step', 'warp']);
@@ -284,6 +293,7 @@ function newGame(only) {
   // map like Soffiando's 16 x 16 starts at the usual size on the middle.
   const b = spec(mode)?.bounds;
   renderer.cam.zoom = b && b.maxX - b.minX < 12 ? 78 : 96;
+  fitView(true);
   startTileList();
   // Starting a game from the panel means you want to play it: Starà folds
   // the panel back away (it is only open because its menu opened it).
@@ -333,6 +343,7 @@ function onModeChange() {
   // all draw through drawTileInked, and a tile that changes style between
   // your hand and the board is two games in one window again.
   document.body.classList.toggle('pixel', !!s?.pixel);
+  document.body.classList.toggle('ringed', !!s?.ringed);
 }
 
 /**
@@ -703,6 +714,7 @@ window.addEventListener('keydown', (e) => {
     else game.rotate(e.shiftKey ? -1 : 1);
   }
   if (e.key === 'f' || e.key === 'F') flipInHand();
+  if (e.key.toLowerCase() === 'z' && game.m.undo) { clearPending(); game.m.undo(); }
   if (e.key === ' ') {
     e.preventDefault();
     if (game.phase === 'meeple') game.skipMeeple();
@@ -727,7 +739,7 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-window.addEventListener('resize', () => { renderer.resize(); stara.refit(false); stara.sync(); });
+window.addEventListener('resize', () => { renderer.resize(); fitView(true); stara.refit(false); stara.sync(); });
 
 // --- controls ---------------------------------------------------------------
 
@@ -1149,7 +1161,9 @@ function claimOptions() {
 
 function renderClaim() {
   // Starà confirms and claims on its own card.
-  if (stara.on) { $('claim').hidden = true; claimSpots = []; return; }
+  // Cinta confirms with the panel's buttons: this box would open over squares
+  // you could build on, and under the very finger that staged the tile.
+  if (stara.on || game.spec.ringed) { $('claim').hidden = true; claimSpots = []; return; }
   if (pending && !botTurn()) return renderConfirm();
   const host = $('claim');
   const opts = $('zoomClaim').checked ? claimOptions() : [];
@@ -1739,6 +1753,7 @@ function syncPanel() {
   const custom = game.m.panel();
   $('scores').innerHTML = custom != null ? custom : game.players.map(scoreRow).join('');
   $('lead').innerHTML = game.m.lead ? game.m.lead() : '';
+  paintPanelTiles();
 
   // The Chronicle's free-text box is re-created on every panel render, so wire
   // it up here rather than once at startup.
@@ -1770,6 +1785,24 @@ function syncPanel() {
   renderClaim();
   stara.sync();
   bumpScores();
+}
+
+/** Tiles a mode put in its panel, by name: `<canvas data-tile="D">` (Cinta's order to come). */
+const panelTiles = new Map();
+function paintPanelTiles() {
+  for (const el of $('scores').querySelectorAll('canvas[data-tile]')) {
+    const id = el.dataset.tile, size = el.width;
+    let pic = panelTiles.get(id);
+    if (!pic) {
+      pic = document.createElement('canvas');
+      pic.width = pic.height = size;
+      const c = pic.getContext('2d');
+      c.scale(size, size);
+      drawTileInked(c, TILES[id], { rot: 0 });
+      panelTiles.set(id, pic);
+    }
+    el.getContext('2d').drawImage(pic, 0, 0, size, size);
+  }
 }
 
 /** The HUD carries the turn: what you are holding, what to do, who is winning. */
@@ -1982,6 +2015,7 @@ game = bind(new Game({
 }));
 game.free = $('freePlace').checked;
 buildBots();
+fitView(true);
 startTileList();
 syncPanel();
 paintCss();

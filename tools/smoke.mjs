@@ -1753,6 +1753,67 @@ for (const mode of ['stara5', 'giardino']) {
   await page.setViewportSize({ width: 1280, height: 820 });
 }
 
+// Cinta, the daily town, on a phone: opened by its link, a square tapped, the
+// tile turned and placed by the panel's buttons, taken back, a reload that keeps
+// the town, the whole of it laid to a perfect end inside its wall, and restarted.
+{
+  errors.length = 0;
+  const problems = [];
+  const context = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true });
+  const phone = await context.newPage();
+  await phone.addInitScript(() => localStorage.setItem('tilemakers-workshop/welcomed', '1'));
+  phone.on('pageerror', (e) => errors.push(e.message));
+  phone.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const open = async () => {
+    await phone.goto(`http://localhost:${PORT}/index.html?mode=cinta`);
+    await phone.waitForFunction(() => window.LAB && window.LAB.game);
+  };
+  const laid = () => phone.evaluate(() => window.LAB.game.m.laid.length);
+  const lay = async (i) => {
+    await phone.waitForFunction(() => !window.LAB.renderer.glide);
+    const at = await phone.evaluate((k) => {
+      const a = window.LAB.game.m.town.answer[k], r = window.LAB.renderer;
+      const box = r.canvas.getBoundingClientRect(), [x, y] = r.toScreen(a.x + 0.5, a.y + 0.5);
+      return { x: x + box.left, y: y + box.top, rot: a.rot };
+    }, i);
+    await phone.touchscreen.tap(at.x, at.y);
+    await phone.waitForTimeout(60);
+    for (let t = 0; t < 4 && (await phone.evaluate(() => window.LAB.renderer.pending?.rot)) !== at.rot; t++) {
+      await phone.click('#actions button:has-text("Turn it")', { timeout: 3000 });
+      await phone.waitForTimeout(40);
+    }
+    await phone.click('#actions button.check', { timeout: 3000 });
+    await phone.waitForTimeout(60);
+  };
+  try {
+    await open();
+    await lay(1);
+    if (await laid() !== 1) problems.push('a tile was not laid');
+    await phone.click('#actions button:has-text("Undo")');
+    if (await laid() !== 0) problems.push('undo did not take it back');
+    await lay(1); await lay(2);
+    await open();
+    if (await laid() !== 2) problems.push('a reload lost the town');
+    const n = await phone.evaluate(() => window.LAB.game.m.town.order.length);
+    for (let i = 3; i < n; i++) await lay(i);
+    await phone.waitForTimeout(900);
+    const end = await phone.evaluate(() => ({
+      phase: window.LAB.game.phase, score: Number(document.querySelector('.cintaSum .pscore').textContent),
+      perfect: window.LAB.game.m.town.perfect, say: document.getElementById('lead').textContent,
+      wall: !!window.LAB.renderer.cityWall, wide: document.documentElement.scrollWidth > innerWidth,
+    }));
+    if (end.phase !== 'over' || end.score !== end.perfect || !end.say.startsWith('Perfect') || !end.wall) problems.push(`the end gave ${JSON.stringify(end)}`);
+    if (end.wide) problems.push('the page is wider than the phone');
+    if (shots) await phone.screenshot({ path: join(ROOT, 'tools/shots/cinta-phone.png') });
+    await phone.click('#actions button:has-text("Start over")');
+    if (await laid() !== 0 || await phone.evaluate(() => window.LAB.game.phase) !== 'place') problems.push('Start over did not');
+    if (!problems.length) console.log(`  ✓ cinta on a phone  ${n} tiles tapped, turned and placed to a perfect ${end.score} inside its wall; undo, reload, start over`);
+  } catch (e) { problems.push(e.message.split('\n')[0]); }
+  if (errors.length) problems.push(errors[0].split('\n')[0]);
+  if (problems.length) { failures++; console.log(`  ✗ cinta on a phone: ${problems.join(' · ')}`); }
+  await context.close();
+}
+
 await browser.close();
 server.close();
 console.log(failures ? `\n${failures} failure(s)` : '\nbrowser: all good');

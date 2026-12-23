@@ -8,7 +8,7 @@
 // renderer asks the mode what to draw.
 //
 // Ordered roughly as: the classics, then the placement experiments, then the
-// long-form ones. Starà, the daily square, sits second (its two sizes) so it is easy to find,
+// long-form ones. Cinta, the daily town (2026-12-23), comes straight after Classic. Starà, the daily square, sits second (its two sizes) so it is easy to find,
 // then Contado, its long form (2026-11-27), and Giardino, the daily garden built on it.
 // ---------------------------------------------------------------------------
 
@@ -27,9 +27,10 @@ import { World } from './world.js';
 import { Stara, Stara5 } from './stara.js';
 import { Giardino } from './giardino.js';
 import { Contado } from './contado.js';
+import { Cinta } from './cinta.js';
 
 export const MODES = [
-  Classic, Stara, Stara5, Contado, Giardino, World, Duel, Sprawl, Strata, Soffiando,
+  Classic, Cinta, Stara, Stara5, Contado, Giardino, World, Duel, Sprawl, Strata, Soffiando,
   Marches, Expedition, Adventure, Descent, Chronicle, Tesserae,
 ].map((M) => M.spec);
 
